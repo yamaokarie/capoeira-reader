@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { WatchScreen } from "@/components/WatchScreen";
 import { getVideoById } from "@/lib/airtable";
+import { videoShareMetadata } from "@/lib/shareMetadata";
 import { annotateUrlFor } from "@/lib/audience";
 
 interface StudentVideoPageProps {
@@ -22,7 +23,7 @@ export async function generateMetadata({
   const { videoId } = await params;
   const video = await getVideoById(videoIdFromParam(videoId), "student");
   if (!video) return { title: "Roda not found" };
-  return { title: video.videoTitle };
+  return videoShareMetadata(video);
 }
 
 export default async function StudentVideoPage({ params }: StudentVideoPageProps) {

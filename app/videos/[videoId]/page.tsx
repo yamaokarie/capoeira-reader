@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { WatchScreen } from "@/components/WatchScreen";
 import { getVideoById } from "@/lib/airtable";
+import { videoShareMetadata } from "@/lib/shareMetadata";
 
 interface VideoPageProps {
   params: Promise<{ videoId: string }>;
@@ -21,7 +22,7 @@ export async function generateMetadata({
   const { videoId } = await params;
   const video = await getVideoById(videoIdFromParam(videoId));
   if (!video) return { title: "Jogo not found" };
-  return { title: video.videoTitle };
+  return videoShareMetadata(video);
 }
 
 export default async function VideoPage({ params }: VideoPageProps) {
