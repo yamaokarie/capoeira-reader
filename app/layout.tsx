@@ -26,9 +26,27 @@ const bogueBlack = localFont({
   weight: "900",
 });
 
+// Link previews need an absolute URL for the share image (app/opengraph-image.png).
+// Vercel supplies one automatically; elsewhere set SITE_URL (Railway's own
+// RAILWAY_PUBLIC_DOMAIN is used if present). Without either, Next falls back
+// to localhost and the preview shows no image.
+function siteUrl(): URL | undefined {
+  const explicit = process.env.SITE_URL;
+  if (explicit) return new URL(explicit);
+  const railway = process.env.RAILWAY_PUBLIC_DOMAIN;
+  if (railway) return new URL(`https://${railway}`);
+  return undefined;
+}
+
+const title = "Study the moment";
+const description = "Watch annotated capoeira jogos with expert insights";
+
 export const metadata: Metadata = {
-  title: "Study the moment",
-  description: "Watch annotated capoeira jogos with expert insights",
+  metadataBase: siteUrl(),
+  title,
+  description,
+  openGraph: { title, description, type: "website" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function RootLayout({
