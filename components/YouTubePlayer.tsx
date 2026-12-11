@@ -75,13 +75,15 @@ interface YouTubePlayerProps {
   youtubeId: string;
   playing: boolean;
   playbackRate?: number;
+  // Where the video starts the first time it plays (from a shared link).
+  startAt?: number | null;
   onReady?: (duration: number) => void;
   onPlayStateChange?: (playing: boolean) => void;
 }
 
 export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>(
   function YouTubePlayer(
-    { youtubeId, playing, playbackRate = 1, onReady, onPlayStateChange },
+    { youtubeId, playing, playbackRate = 1, startAt, onReady, onPlayStateChange },
     ref
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -92,6 +94,8 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
     const onPlayStateChangeRef = useRef(onPlayStateChange);
     const onReadyRef = useRef(onReady);
     const unmutedRef = useRef(false);
+    // Read once when the player is built; changing it later doesn't rebuild.
+    const startAtRef = useRef(startAt);
 
     useImperativeHandle(ref, () => ({
       getCurrentTime: () =>
@@ -174,6 +178,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
             disablekb: 1,
             fs: 0,
             iv_load_policy: 3,
+            ...(startAtRef.current ? { start: Math.floor(startAtRef.current) } : {}),
           },
           events: {
             onReady: (event: { target: YTPlayerInstance }) => {

@@ -431,6 +431,43 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
+.watch-share {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 56px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+  color: var(--on-dark);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Phones: icon only, so it clears the +5s button. */
+@media (max-width: 479px) {
+  .watch-share {
+    min-width: 30px;
+    width: 30px;
+    padding: 0;
+  }
+
+  .watch-share-label {
+    display: none;
+  }
+}
+
 .watch-transport {
   display: flex;
   align-items: center;
