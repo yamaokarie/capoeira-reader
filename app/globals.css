@@ -732,8 +732,16 @@ button:disabled {
 }
 
 /* Desktop shows its title below the video; mobile shows it above. */
-.watch-mobile-head {
+.watch-mobile-head,
+.watch-annotate-mobile {
   display: none;
+}
+
+.watch-top-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 /* Mobile watch page: title and link above the video, moments list straight
@@ -743,8 +751,15 @@ button:disabled {
     padding-top: 20px;
   }
 
+  /* Top-aligned so "← All games" stays level with the pill, not with the
+     pill-plus-link stack. */
   .watch-top {
+    align-items: flex-start;
     margin-bottom: 16px;
+  }
+
+  .watch-back {
+    min-height: 32px;
   }
 
   .watch-shell {
@@ -763,7 +778,17 @@ button:disabled {
   }
 
   .watch-annotate-mobile {
-    margin: 0 0 16px;
+    display: block;
+    font-size: 10pt;
+    line-height: 1.5;
+    color: var(--peach);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+
+  .watch-annotate-mobile:hover {
+    color: var(--on-dark);
   }
 
   .watch-panel {

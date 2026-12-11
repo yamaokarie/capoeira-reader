@@ -224,25 +224,27 @@ export function WatchScreen({
           <Link href={homePathFor(audience)} className="watch-back">
             ← All games
           </Link>
-          <span className="count-pill">
-            <span className="count-pill-dot" aria-hidden />
-            {moments.length} annotated moment{moments.length === 1 ? "" : "s"}
-          </span>
+          <div className="watch-top-end">
+            <span className="count-pill">
+              <span className="count-pill-dot" aria-hidden />
+              {moments.length} annotated moment{moments.length === 1 ? "" : "s"}
+            </span>
+            {/* Mobile only; desktop has its own link in the side panel. */}
+            {annotateUrl && (
+              <a href={annotateUrl} className="watch-annotate-mobile">
+                Make an annotation
+              </a>
+            )}
+          </div>
         </div>
 
         <div className="watch-shell">
           <div className="watch-video-col">
-            {/* Mobile only: the annotation link sits above the video so the
-                moments list can start right under the timeline. The title
-                is for screen readers only here, since YouTube's own overlay
-                already shows it; desktop keeps its title below the video. */}
+            {/* Mobile only: the title is for screen readers, since
+                YouTube's own overlay already shows it. Desktop keeps its
+                visible title below the video. */}
             <div className="watch-mobile-head">
               <h1 className="sr-only">{video.videoTitle}</h1>
-              {annotateUrl && (
-                <p className="watch-annotate watch-annotate-mobile">
-                  <a href={annotateUrl}>Make an annotation</a>
-                </p>
-              )}
             </div>
 
             <div className="watch-frame-wrap">
