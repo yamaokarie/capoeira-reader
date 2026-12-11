@@ -224,18 +224,10 @@ export function WatchScreen({
           <Link href={homePathFor(audience)} className="watch-back">
             ← All games
           </Link>
-          <div className="watch-top-end">
-            <span className="count-pill">
-              <span className="count-pill-dot" aria-hidden />
-              {moments.length} annotated moment{moments.length === 1 ? "" : "s"}
-            </span>
-            {/* Mobile only; desktop has its own link in the side panel. */}
-            {annotateUrl && (
-              <a href={annotateUrl} className="watch-annotate-mobile">
-                Make an annotation
-              </a>
-            )}
-          </div>
+          <span className="count-pill">
+            <span className="count-pill-dot" aria-hidden />
+            {moments.length} annotated moment{moments.length === 1 ? "" : "s"}
+          </span>
         </div>
 
         <div className="watch-shell">
@@ -374,6 +366,12 @@ export function WatchScreen({
             </div>
 
             <div className="watch-panel-list">
+              {/* Mobile only; desktop has its own link in the idle panel. */}
+              {annotateUrl && (
+                <div className="watch-annotate-mobile">
+                  <a href={annotateUrl}>Make an annotation</a>
+                </div>
+              )}
               <div className="moments-head">
                 <h2>{shown ?"All moments" : "Jump to a mark"}</h2>
                 <span className="moments-head-kicker">Tap to read</span>

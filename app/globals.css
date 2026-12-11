@@ -737,13 +737,6 @@ button:disabled {
   display: none;
 }
 
-.watch-top-end {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
 /* Mobile watch page: title and link above the video, moments list straight
    after the timeline, so the first annotation shows without scrolling. */
 @media (max-width: 1023px) {
@@ -751,15 +744,8 @@ button:disabled {
     padding-top: 20px;
   }
 
-  /* Top-aligned so "← All games" stays level with the pill, not with the
-     pill-plus-link stack. */
   .watch-top {
-    align-items: flex-start;
     margin-bottom: 16px;
-  }
-
-  .watch-back {
-    min-height: 32px;
   }
 
   .watch-shell {
@@ -777,17 +763,21 @@ button:disabled {
     display: none;
   }
 
+  /* Right-aligned just under the divider above the moments list. */
   .watch-annotate-mobile {
     display: block;
+    text-align: right;
     font-size: 10pt;
     line-height: 1.5;
+  }
+
+  .watch-annotate-mobile a {
     color: var(--peach);
     text-decoration: underline;
     text-underline-offset: 3px;
-    white-space: nowrap;
   }
 
-  .watch-annotate-mobile:hover {
+  .watch-annotate-mobile a:hover {
     color: var(--on-dark);
   }
 
