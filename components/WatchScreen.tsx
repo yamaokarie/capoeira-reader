@@ -232,11 +232,12 @@ export function WatchScreen({
 
         <div className="watch-shell">
           <div className="watch-video-col">
-            {/* Mobile only: the title and annotation link sit above the
-                video so the moments list can start right under the
-                timeline. Desktop keeps its title below the video. */}
+            {/* Mobile only: the annotation link sits above the video so the
+                moments list can start right under the timeline. The title
+                is for screen readers only here, since YouTube's own overlay
+                already shows it; desktop keeps its title below the video. */}
             <div className="watch-mobile-head">
-              <h1 className="watch-title">{video.videoTitle}</h1>
+              <h1 className="sr-only">{video.videoTitle}</h1>
               {annotateUrl && (
                 <p className="watch-annotate watch-annotate-mobile">
                   <a href={annotateUrl}>Make an annotation</a>
