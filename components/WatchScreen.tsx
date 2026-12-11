@@ -232,6 +232,18 @@ export function WatchScreen({
 
         <div className="watch-shell">
           <div className="watch-video-col">
+            {/* Mobile only: the title and annotation link sit above the
+                video so the moments list can start right under the
+                timeline. Desktop keeps its title below the video. */}
+            <div className="watch-mobile-head">
+              <h1 className="watch-title">{video.videoTitle}</h1>
+              {annotateUrl && (
+                <p className="watch-annotate watch-annotate-mobile">
+                  <a href={annotateUrl}>Make an annotation</a>
+                </p>
+              )}
+            </div>
+
             <div className="watch-frame-wrap">
               <YouTubePlayer
                 ref={playerRef}
@@ -319,8 +331,10 @@ export function WatchScreen({
               </span>
             </div>
 
-            {formatMeta(video) && <div className="watch-meta">{formatMeta(video)}</div>}
-            <h1 className="watch-title">{video.videoTitle}</h1>
+            <div className="watch-desktop-head">
+              {formatMeta(video) && <div className="watch-meta">{formatMeta(video)}</div>}
+              <h1 className="watch-title">{video.videoTitle}</h1>
+            </div>
           </div>
 
           <aside className="watch-panel">
