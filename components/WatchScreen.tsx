@@ -232,16 +232,11 @@ export function WatchScreen({
 
         <div className="watch-shell">
           <div className="watch-video-col">
-            {/* Mobile only: the title and annotation link sit above the
-                video so the moments list can start right under the
-                timeline. Desktop keeps its title below the video. */}
+            {/* Mobile only: the title is for screen readers, since
+                YouTube's own overlay already shows it. Desktop keeps its
+                visible title below the video. */}
             <div className="watch-mobile-head">
-              <h1 className="watch-title">{video.videoTitle}</h1>
-              {annotateUrl && (
-                <p className="watch-annotate watch-annotate-mobile">
-                  <a href={annotateUrl}>Make an annotation</a>
-                </p>
-              )}
+              <h1 className="sr-only">{video.videoTitle}</h1>
             </div>
 
             <div className="watch-frame-wrap">
@@ -371,6 +366,12 @@ export function WatchScreen({
             </div>
 
             <div className="watch-panel-list">
+              {/* Mobile only; desktop has its own link in the idle panel. */}
+              {annotateUrl && (
+                <div className="watch-annotate-mobile">
+                  <a href={annotateUrl}>Make an annotation</a>
+                </div>
+              )}
               <div className="moments-head">
                 <h2>{shown ?"All moments" : "Jump to a mark"}</h2>
                 <span className="moments-head-kicker">Tap to read</span>

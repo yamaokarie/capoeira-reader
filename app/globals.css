@@ -732,7 +732,8 @@ button:disabled {
 }
 
 /* Desktop shows its title below the video; mobile shows it above. */
-.watch-mobile-head {
+.watch-mobile-head,
+.watch-annotate-mobile {
   display: none;
 }
 
@@ -754,7 +755,6 @@ button:disabled {
 
   .watch-mobile-head {
     display: block;
-    margin-bottom: 16px;
   }
 
   .watch-desktop-head,
@@ -763,8 +763,22 @@ button:disabled {
     display: none;
   }
 
+  /* Right-aligned just under the divider above the moments list. */
   .watch-annotate-mobile {
-    margin: 6px 0 0;
+    display: block;
+    text-align: right;
+    font-size: 10pt;
+    line-height: 1.5;
+  }
+
+  .watch-annotate-mobile a {
+    color: var(--peach);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .watch-annotate-mobile a:hover {
+    color: var(--on-dark);
   }
 
   .watch-panel {
