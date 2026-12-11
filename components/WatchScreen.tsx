@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PauseIcon, PlayIcon } from "@/components/icons";
+import { CheckIcon, PauseIcon, PlayIcon, ShareIcon } from "@/components/icons";
 import { YouTubePlayer, type YouTubePlayerHandle } from "@/components/YouTubePlayer";
 import { homePathFor, type Audience } from "@/lib/audience";
 import { tagLabel } from "@/lib/taxonomy";
@@ -29,6 +29,8 @@ interface WatchScreenProps {
   audience?: Audience;
   // Where to annotate this video in the annotation tool; no link if absent.
   annotateUrl?: string | null;
+  // Seconds to start at, from a shared link's ?t=.
+  startAt?: number | null;
 }
 
 // The stretch of video a moment covers: its own span when it has an end
@@ -76,6 +78,24 @@ function nearestMoment(
   return best;
 }
 
+// This page's URL with ?t= set to `time` (whole seconds; none at 0).
+function linkAt(time: number): string {
+  const seconds = Math.floor(time);
+  const url = new URL(window.location.href);
+  url.hash = "";
+  if (seconds > 0) url.searchParams.set("t", String(seconds));
+  else url.searchParams.delete("t");
+  return url.toString();
+}
+
+// Keeps the address bar's ?t= on `time`, so copying it or reloading keeps
+// the place. replaceState adds no history entries, and Next's router
+// accepts it without re-rendering the page.
+function syncUrlTime(time: number) {
+  const link = linkAt(time);
+  if (link !== window.location.href) window.history.replaceState(null, "", link);
+}
+
 function formatMeta(video: Video): string {
   return [video.style, video.context].filter(Boolean).join(" · ");
 }
@@ -84,6 +104,7 @@ export function WatchScreen({
   video,
   audience = "expert",
   annotateUrl,
+  startAt = null,
 }: WatchScreenProps) {
   const playerRef = useRef<YouTubePlayerHandle>(null);
   // Whether playback is currently inside an annotated section. Speed only
@@ -98,7 +119,8 @@ export function WatchScreen({
   const [loading, setLoading] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(NORMAL_RATE);
-  const [currentTime, setCurrentTime] = useState(0);
+  // YouTube's `start` is whole seconds, so the display matches it.
+  const [currentTime, setCurrentTime] = useState(startAt ? Math.floor(startAt) : 0);
   const [duration, setDuration] = useState(0);
   const [dragging, setDragging] = useState(false);
   // Only ever one highlighted moment, however close together the marks sit.
@@ -106,6 +128,7 @@ export function WatchScreen({
   // What the top of the panel is showing. Trails `active` by the exit
   // animation, so the outgoing annotation can leave before the next enters.
   const [shown, setShown] = useState<Moment | null>(null);
+  const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "failed">("idle");
   const shownKey = shown?.id ?? "";
   const leaving = (active?.id ?? "") !== shownKey;
 
@@ -135,7 +158,17 @@ export function WatchScreen({
           `/api/moments?videoId=${encodeURIComponent(video.videoId)}&audience=${audience}`
         );
         const data = await response.json();
-        if (data.moments) setMoments(data.moments);
+        if (data.moments) {
+          setMoments(data.moments);
+          // A shared link opens on the annotation at its time, if any.
+          if (startAt) {
+            const time = Math.floor(startAt);
+            setActive(nearestMoment(data.moments, time, null));
+            const inside = inAnySection(data.moments, time);
+            inSectionRef.current = inside;
+            setPlaybackRate(inside ? SECTION_RATE : NORMAL_RATE);
+          }
+        }
       } catch (error) {
         console.error("Error loading moments:", error);
       } finally {
@@ -143,6 +176,8 @@ export function WatchScreen({
       }
     }
     load();
+    // startAt only matters on first load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [video.videoId, audience]);
 
   useEffect(() => {
@@ -191,6 +226,7 @@ export function WatchScreen({
     setCurrentTime(time);
     setActive(moment);
     setPlaying(true);
+    syncUrlTime(time);
   };
 
   const cycleSpeed = () => {
@@ -214,6 +250,61 @@ export function WatchScreen({
     setCurrentTime(clamped);
     syncSpeed(clamped);
   };
+
+  // Shares this page at the current time (whole seconds, like the clock).
+  // Phones get the system share sheet; elsewhere the link is copied.
+  const shareAtTime = async () => {
+    const seconds = Math.floor(currentTime);
+    const link = linkAt(seconds);
+
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    if (touch && navigator.share) {
+      try {
+        await navigator.share({
+          title: video.videoTitle,
+          text: `${video.videoTitle} at ${formatTime(seconds)}`,
+          url: link,
+        });
+        return;
+      } catch (error) {
+        // Closing the share sheet isn't a failure; anything else falls
+        // back to copying.
+        if ((error as Error).name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      setShareStatus("copied");
+    } catch {
+      // Older or locked-down browsers: copy through a hidden field.
+      const field = document.createElement("textarea");
+      field.value = link;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      setShareStatus(copied ? "copied" : "failed");
+    }
+  };
+
+  useEffect(() => {
+    if (shareStatus === "idle") return;
+    const id = window.setTimeout(() => setShareStatus("idle"), 2000);
+    return () => window.clearTimeout(id);
+  }, [shareStatus]);
+
+  // While paused, the address bar follows the clock once it settles (after
+  // a scrub, a ±5s nudge, a dot tap or pausing). It's left alone during
+  // playback and mid-drag, so it doesn't change several times a second.
+  const settledSecond = Math.floor(currentTime);
+  useEffect(() => {
+    if (playing || dragging) return;
+    const id = window.setTimeout(() => syncUrlTime(settledSecond), 300);
+    return () => window.clearTimeout(id);
+  }, [settledSecond, playing, dragging]);
 
   const progress = duration > 0 ? currentTime / duration : 0;
 
@@ -245,6 +336,7 @@ export function WatchScreen({
                 youtubeId={video.youtubeId}
                 playing={playing}
                 playbackRate={playbackRate}
+                startAt={startAt}
                 onReady={setDuration}
                 onPlayStateChange={setPlaying}
               />
@@ -284,6 +376,29 @@ export function WatchScreen({
                   +5s
                 </button>
               </div>
+              <button
+                type="button"
+                className="watch-share"
+                aria-label={`Share a link to ${formatTime(currentTime)}`}
+                title={`Share a link that opens at ${formatTime(currentTime)}`}
+                onClick={shareAtTime}
+              >
+                {shareStatus === "copied" ? <CheckIcon size={15} /> : <ShareIcon size={15} />}
+                <span className="watch-share-label">
+                  {shareStatus === "copied"
+                    ? "Copied"
+                    : shareStatus === "failed"
+                      ? "Couldn't copy"
+                      : "Share"}
+                </span>
+              </button>
+              <span className="sr-only" aria-live="polite">
+                {shareStatus === "copied"
+                  ? `Link to ${formatTime(currentTime)} copied`
+                  : shareStatus === "failed"
+                    ? "Couldn't copy the link"
+                    : ""}
+              </span>
             </div>
 
             <div className="watch-scrub">
