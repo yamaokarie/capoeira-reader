@@ -731,18 +731,55 @@ button:disabled {
   color: var(--on-dark);
 }
 
-/* Stacks the desktop shell on a narrow viewport. Not a designed mobile UI. */
+/* Desktop shows its title below the video; mobile shows it above. */
+.watch-mobile-head {
+  display: none;
+}
+
+/* Mobile watch page: title and link above the video, moments list straight
+   after the timeline, so the first annotation shows without scrolling. */
 @media (max-width: 1023px) {
-  .watch-shell {
-    grid-template-columns: 1fr;
-    gap: 40px;
+  .watch-page-inner {
+    padding-top: 20px;
   }
 
+  .watch-top {
+    margin-bottom: 16px;
+  }
+
+  .watch-shell {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .watch-mobile-head {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .watch-desktop-head,
+  .watch-panel-idle,
   .moments-head {
-    flex-wrap: wrap;
+    display: none;
+  }
+
+  .watch-annotate-mobile {
+    margin: 6px 0 0;
+  }
+
+  .watch-panel {
+    padding-top: 0;
   }
 
   .watch-transport {
     gap: 20px;
+  }
+}
+
+/* Phones: the video runs edge to edge with square corners. */
+@media (max-width: 639px) {
+  .watch-frame-wrap {
+    margin-inline: calc(-1 * var(--page-pad));
+    border-radius: 0;
   }
 }
